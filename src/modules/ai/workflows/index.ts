@@ -48,6 +48,10 @@ export const createAnalyzeMachineWorkflow = (aiProvider: AIProvider) => {
 
     const analysis = result.text;
 
+    console.log("Token Usage:", result.usage);
+    console.log("Inference Metrics:", result.metrics);
+    console.log("Finish Reason:", result.finishReason);
+
     return {
       machineId,
       analysis,
