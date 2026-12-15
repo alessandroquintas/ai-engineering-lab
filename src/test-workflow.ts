@@ -3,6 +3,10 @@ import { createObservableAIProvider } from "./infra/ai/observability/observable-
 import { createOllamaProvider } from "./infra/ai/providers/ollama";
 import { createAnalyzeMachineWorkflow } from "./modules/ai/workflows";
 
+import { createHeuristicTokensEstimator } from "./infra/ai/tokens/heuristic-tokens-estimator";
+import { createTokenBudgetValidator } from "./infra/ai/tokens/budget-validator";
+import { createTokenBudgetAIProvider } from "./infra/ai/tokens/budget-provider";
+
 const main = async () => {
   const ollamaProvider = createOllamaProvider({
     baseUrl: "http://localhost:11434",
@@ -16,10 +20,24 @@ const main = async () => {
     },
   });
 
+  const estimator = createHeuristicTokensEstimator();
+
+  const validator = createTokenBudgetValidator({
+    estimator,
+    contextWindow: 4096,
+    maxTokens: 2048,
+    safetyMargin: 128,
+  });
+
+  const budgetProvider = createTokenBudgetAIProvider({
+    provider: ollamaProvider,
+    validator,
+  });
+
   const observer = createConsoleLLMObserver();
 
   const aiProvider = createObservableAIProvider({
-    provider: ollamaProvider,
+    provider: budgetProvider,
     observer,
     providerName: "ollama",
     model: "qwen3:8b",
