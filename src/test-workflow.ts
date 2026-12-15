@@ -1,8 +1,10 @@
+import { createConsoleLLMObserver } from "./infra/ai/observability/console-observer";
+import { createObservableAIProvider } from "./infra/ai/observability/observable-provider";
 import { createOllamaProvider } from "./infra/ai/providers/ollama";
 import { createAnalyzeMachineWorkflow } from "./modules/ai/workflows";
 
 const main = async () => {
-  const aiProvider = createOllamaProvider({
+  const ollamaProvider = createOllamaProvider({
     baseUrl: "http://localhost:11434",
     model: "qwen3:8b",
     think: false,
@@ -12,6 +14,15 @@ const main = async () => {
       maxTokens: 2048,
       contextWindow: 4096,
     },
+  });
+
+  const observer = createConsoleLLMObserver();
+
+  const aiProvider = createObservableAIProvider({
+    provider: ollamaProvider,
+    observer,
+    providerName: "ollama",
+    model: "qwen3:8b",
   });
 
   const analyzeMachine = createAnalyzeMachineWorkflow(aiProvider);
