@@ -16,7 +16,11 @@ export const createTokenBudgetAIProvider = (
     ...provider,
 
     async generateText(input) {
-      const result = validator.validate(input.prompt);
+      const fullPrompt = [input.systemPrompt, input.prompt]
+        .filter(Boolean)
+        .join("\n\n");
+
+      const result = validator.validate(fullPrompt);
 
       console.log("🔍 Token Budget Debug:", result);
       if (!result.isValid) {
