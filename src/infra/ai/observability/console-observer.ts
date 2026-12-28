@@ -27,5 +27,16 @@ export const createConsoleLLMObserver = (): LLMObserver => {
         }),
       );
     },
+
+    onBudgetExceeded(event) {
+      console.warn(
+        JSON.stringify({
+          timestamp: new Date().toISOString(),
+          level: "warn",
+          event: "llm.token_budget.exceeded",
+          ...event,
+        }),
+      );
+    },
   };
 };

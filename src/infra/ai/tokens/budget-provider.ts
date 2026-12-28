@@ -22,7 +22,7 @@ export const createTokenBudgetAIProvider = (
 
       const result = validator.validate(fullPrompt);
 
-      console.log("🔍 Token Budget Debug:", result);
+      // console.log("🔍 Token Budget Debug:", result);
       if (!result.isValid) {
         throw new TokenBudgetExceededError(
           result.estimatedTokens,
@@ -30,7 +30,36 @@ export const createTokenBudgetAIProvider = (
         );
       }
 
-      return provider.generateText(input);
+      // Executa inferencia
+      const response = await provider.generateText(input);
+
+      // Recupera os tokens reais
+      const actualInputTokens = response.usage?.inputTokens;
+
+      // Calcula o erro da estimativa
+      const estimationError =
+        actualInputTokens !== undefined
+          ? actualInputTokens - result.estimatedTokens
+          : undefined;
+
+      // Calcula o erro porcentual
+      const estimationErrorPercentage =
+        actualInputTokens !== undefined && actualInputTokens > 0
+          ? ((actualInputTokens - result.estimatedTokens) / actualInputTokens) *
+            100
+          : undefined;
+
+      return {
+        ...response,
+        tokenBudget: {
+          estimatedTokens: result.estimatedTokens,
+          inputBudget: result.inputBudget,
+          remainingTokens: result.remainingTokens,
+          actualInputTokens,
+          estimationError,
+          estimationErrorPercentage,
+        },
+      };
     },
   };
 };

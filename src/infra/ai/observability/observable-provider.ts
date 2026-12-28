@@ -1,5 +1,6 @@
 import type { AIProvider } from "../providers/contracts";
 import type { LLMObserver } from "./contracts/observer";
+import { TokenBudgetExceededError } from "../tokens/errors/budget-exceeded";
 
 type ObservableProviderConfig = {
   provider: AIProvider;
@@ -40,6 +41,7 @@ export const createObservableAIProvider = (
             usage: result.usage,
             metrics: result.metrics,
             finishReason: result.finishReason,
+            tokenBudget: result.tokenBudget,
           }),
         );
 
@@ -47,14 +49,27 @@ export const createObservableAIProvider = (
       } catch (error) {
         const durationMs = performance.now() - startedAt;
 
-        notify(() =>
-          observer.onError({
-            provider: providerName,
-            model,
-            durationMs,
-            error,
-          }),
-        );
+        if (error instanceof TokenBudgetExceededError) {
+          notify(() => {
+            observer.onBudgetExceeded({
+              provider: providerName,
+              model,
+              durationMs,
+              estimatedTokens: error.estimatedTokens,
+              inputBudget: error.inputBudget,
+              exceededTokens: error.estimatedTokens - error.inputBudget,
+            });
+          });
+        } else {
+          notify(() =>
+            observer.onError({
+              provider: providerName,
+              model,
+              durationMs,
+              error,
+            }),
+          );
+        }
 
         throw error;
       }

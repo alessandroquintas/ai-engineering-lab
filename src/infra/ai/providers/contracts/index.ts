@@ -18,11 +18,21 @@ export namespace GenerateText {
     tokensPerSecond?: number;
   };
 
+  export type TokenBucket = {
+    estimatedTokens: number;
+    inputBudget: number;
+    remainingTokens: number;
+    actualInputTokens?: number;
+    estimationError?: number;
+    estimationErrorPercentage?: number;
+  };
+
   export type Result = {
     text: string;
     usage?: Usage;
     metrics?: Metrics;
     finishReason?: string;
+    tokenBudget?: TokenBucket;
   };
 }
 
