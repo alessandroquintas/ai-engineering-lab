@@ -1,8 +1,13 @@
 import { AIProvider } from "../../../infra/ai/providers/contracts";
+import { parseStructuredOutput } from "../../../infra/ai/structured-output";
 import { getStopService } from "../../downtime/services";
 import { getPerformanceService } from "../../performance/services";
 import { getProductionService } from "../../production/services";
 import { buildIndustrialPrompt, industrialSystemPrompt } from "../prompts";
+import {
+  industrialAnalysisJsonSchema,
+  industrialAnalysisSchema,
+} from "./schema";
 import type { AnalyzeMachine } from "./types";
 
 export const analyzeMachineWorkflow = async (props: AnalyzeMachine.Args) => {
@@ -44,9 +49,15 @@ export const createAnalyzeMachineWorkflow = (aiProvider: AIProvider) => {
     const result = await aiProvider.generateText({
       systemPrompt: industrialSystemPrompt,
       prompt,
+      outputSchema: industrialAnalysisJsonSchema,
     });
 
-    const analysis = result.text;
+    const parsedResponse: unknown = JSON.parse(result.text);
+
+    const analysis = parseStructuredOutput(
+      result.text,
+      industrialAnalysisSchema,
+    );
 
     return {
       machineId,

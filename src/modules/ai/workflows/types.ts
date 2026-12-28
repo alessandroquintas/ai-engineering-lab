@@ -1,3 +1,5 @@
+import { IndustrialAnalysis } from "./schema";
+
 export namespace AnalyzeMachine {
   export type Args = {
     machineId: number;
@@ -5,6 +7,6 @@ export namespace AnalyzeMachine {
 
   export type Result = {
     machineId: number;
-    analysis: string;
+    analysis: IndustrialAnalysis;
   };
 }

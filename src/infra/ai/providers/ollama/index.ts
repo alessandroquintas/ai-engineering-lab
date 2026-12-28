@@ -7,7 +7,8 @@ import { calculateTokensPerSecond } from "../../../../shared/calculate/calculate
 export const createOllamaProvider = (config: OllamaConfig): AIProvider => {
   return {
     generateText: async (props) => {
-      const { prompt, systemPrompt } = props;
+      const { prompt, systemPrompt, outputSchema } = props;
+
       const response = await fetch(`${config.baseUrl}/api/generate`, {
         method: "POST",
         headers: {
@@ -17,6 +18,7 @@ export const createOllamaProvider = (config: OllamaConfig): AIProvider => {
           model: config.model,
           prompt,
           system: systemPrompt,
+          format: outputSchema,
           stream: false,
           think: config.think,
           keep_alive: config.keepAlive,

@@ -2,6 +2,7 @@ export namespace GenerateText {
   export type Args = {
     prompt: string;
     systemPrompt?: string;
+    outputSchema?: Record<string, unknown>;
   };
 
   export type Usage = {
